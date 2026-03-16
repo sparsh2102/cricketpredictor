@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ player.name }} — IPL Predictor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#0d1117; --surface:#161b22; --surface2:#21262d; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --blue:#58a6ff; --green:#3fb950; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 24px 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; max-width: 700px; margin: 0 auto; }
+    .back-link { display: inline-block; margin-bottom: 16px; color: var(--blue); font-size: 14px; text-decoration: none; }
+    .player-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .player-avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--surface2); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+    .player-name { font-size: 24px; font-weight: 700; }
+    .player-team { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .role-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; background: var(--surface2); border: 1px solid var(--border); margin-top: 6px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+    .stat-card { background: var(--surface2); border-radius: 8px; padding: 14px; text-align: center; }
+    .stat-num { font-size: 26px; font-weight: 700; }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .chart-wrap { position: relative; height: 200px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <a class="back-link" href="/">← Back to Predictor</a>
+  <div class="card">
+    <div class="player-header">
+      <div class="player-avatar">🏏</div>
+      <div>
+        <div class="player-name">{{ player.name }}</div>
+        <div class="player-team">{{ player.team }}</div>
+        <span class="role-badge">{{ player.role }}</span>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-num" style="color:#58a6ff">{{ player.batting_avg }}</div>
+        <div class="stat-label">Batting avg</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:#3fb950">{{ player.strike_rate }}</div>
+        <div class="stat-label">Strike rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:#d29922">{{ player.economy if player.economy > 0 else '—' }}</div>
+        <div class="stat-label">Economy</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:#f85149">{{ player.wickets_per_match }}</div>
+        <div class="stat-label">Wkts / match</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ player.matches }}</div>
+        <div class="stat-label">IPL matches</div>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="playerChart"></canvas>
+    </div>
+  </div>
+  <script>
+    new Chart(document.getElementById('playerChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Batting avg', 'Strike rate ÷ 10', 'Economy', 'Wickets/match × 10'],
+        datasets: [{
+          label: '{{ player.name }}',
+          data: [{{ player.batting_avg }}, {{ player.strike_rate / 10 }}, {{ player.economy }}, {{ player.wickets_per_match * 10 }}],
+          backgroundColor: ['#1d4ed8','#15803d','#b45309','#991b1b'],
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8b949e' } }, x: { grid: { display: false }, ticks: { color: '#8b949e' } } }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "model_type": "GradientBoosting",
+  "mode": "synthetic",
+  "accuracy": 0.4875,
+  "cv_mean": 0.4961,
+  "cv_std": 0.009,
+  "train_samples": 6400,
+  "test_samples": 1600,
+  "feature_count": 12
+}
